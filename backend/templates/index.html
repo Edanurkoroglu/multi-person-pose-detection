@@ -1,0 +1,1306 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MotionTrack Pro | Biomechanical Analysis</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@mdi/font@7.2.96/css/materialdesignicons.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+  <style>
+    :root {
+      --primary: #4361ee;
+      --secondary: #3a0ca3;
+      --accent: #f72585;
+      --light: #f8f9fa;
+      --dark: #212529;
+      --success: #4cc9f0;
+      --warning: #f8961e;
+      --danger: #ef233c;
+      --gray: #6c757d;
+    }
+    
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background-color: #f5f7fa;
+      color: var(--dark);
+    }
+    
+    .sidebar {
+      background: linear-gradient(180deg, var(--primary), var(--secondary));
+      color: white;
+      height: 100vh;
+      position: fixed;
+      width: 280px;
+      box-shadow: 4px 0 20px rgba(0,0,0,0.1);
+    }
+    
+    .main-content {
+      margin-left: 280px;
+      padding: 30px;
+    }
+    
+    .nav-link {
+      color: rgba(255,255,255,0.8);
+      border-radius: 5px;
+      margin: 5px 0;
+      transition: all 0.3s;
+    }
+    
+    .nav-link:hover, .nav-link.active {
+      background-color: rgba(255,255,255,0.1);
+      color: white;
+    }
+    
+    .nav-link i {
+      margin-right: 10px;
+      font-size: 1.2rem;
+    }
+    
+    .card {
+      border: none;
+      border-radius: 10px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.05);
+      transition: transform 0.3s, box-shadow 0.3s;
+      margin-bottom: 25px;
+    }
+    
+    .card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+    }
+    
+    .card-header {
+      background-color: white;
+      border-bottom: 1px solid rgba(0,0,0,0.05);
+      font-weight: 600;
+      padding: 15px 20px;
+      border-radius: 10px 10px 0 0 !important;
+    }
+    
+    .chart-container {
+      position: relative;
+      height: 400px;
+      margin-bottom: 20px;
+    }
+    
+    .btn-primary {
+      background-color: var(--primary);
+      border-color: var(--primary);
+    }
+    
+    .btn-primary:hover {
+      background-color: var(--secondary);
+      border-color: var(--secondary);
+    }
+    
+    .badge-accent {
+      background-color: var(--accent);
+    }
+    
+    .upload-area {
+      border: 2px dashed #dee2e6;
+      border-radius: 10px;
+      padding: 40px;
+      text-align: center;
+      background-color: rgba(67, 97, 238, 0.05);
+      cursor: pointer;
+      transition: all 0.3s;
+    }
+    
+    .upload-area:hover {
+      border-color: var(--primary);
+      background-color: rgba(67, 97, 238, 0.1);
+    }
+    
+    .stat-card {
+      text-align: center;
+      padding: 20px;
+      border-radius: 10px;
+      background-color: white;
+    }
+    
+    .stat-card .value {
+      font-size: 2.5rem;
+      font-weight: 700;
+      color: var(--primary);
+    }
+    
+    .stat-card .label {
+      color: var(--gray);
+      font-size: 0.9rem;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+    
+    .joint-selector {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+    
+    .joint-btn {
+      border: 1px solid #dee2e6;
+      background: white;
+      border-radius: 50px;
+      padding: 8px 15px;
+      transition: all 0.2s;
+    }
+    
+    .joint-btn:hover, .joint-btn.active {
+      background: var(--primary);
+      color: white;
+      border-color: var(--primary);
+    }
+    
+    .filter-controls {
+      background-color: white;
+      padding: 20px;
+      border-radius: 10px;
+      margin-bottom: 20px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+    }
+    
+    .result-badge {
+      font-size: 0.9rem;
+      padding: 8px 12px;
+      border-radius: 50px;
+      background-color: rgba(76, 201, 240, 0.1);
+      color: var(--success);
+      font-weight: 500;
+    }
+    
+    .file-preview {
+      width: 100%;
+      border-radius: 8px;
+      overflow: hidden;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+    }
+    
+    .file-preview video {
+      width: 100%;
+      display: block;
+    }
+    
+    .download-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 15px;
+      background-color: rgba(67, 97, 238, 0.1);
+      color: var(--primary);
+      border-radius: 6px;
+      text-decoration: none;
+      transition: all 0.2s;
+    }
+    
+    .download-btn:hover {
+      background-color: rgba(67, 97, 238, 0.2);
+    }
+    
+    @media (max-width: 992px) {
+      .sidebar {
+        width: 100%;
+        height: auto;
+        position: relative;
+      }
+      .main-content {
+        margin-left: 0;
+      }
+    }
+
+    /* Loading spinner */
+    .spinner-container {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background-color: rgba(0,0,0,0.5);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      z-index: 9999;
+      display: none;
+    }
+
+    .spinner {
+      width: 50px;
+      height: 50px;
+      border: 5px solid #f3f3f3;
+      border-top: 5px solid var(--primary);
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+    }
+
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+  </style>
+</head>
+<body>
+  <!-- Loading Spinner -->
+  <div class="spinner-container" id="spinnerContainer">
+    <div class="spinner"></div>
+  </div>
+
+  <div class="sidebar p-3">
+    <div class="d-flex align-items-center mb-4">
+      <i class="mdi mdi-motion-sensor" style="font-size: 2rem; color: var(--accent);"></i>
+      <h3 class="ms-2 mb-0">Profesyonel Hareket Analizi </h3>
+    </div>
+    
+    <ul class="nav flex-column">
+      <li class="nav-item">
+        <a class="nav-link active" href="#">
+          <i class="mdi mdi-video"></i>
+          Video Analizi
+        </a>
+      </li>
+      <li class="nav-item">
+        <a class="nav-link" href="#outputsSection" id="outputsMenuLink">
+          <i class="mdi mdi-chart-line"></i>
+          Çıktılar
+        </a>
+      </li>
+      <li class="nav-item">
+        <a class="nav-link" href="#">
+          <i class="mdi mdi-account-group"></i>
+          Kişiler
+        </a>
+      </li>
+      <li class="nav-item">
+        <a class="nav-link" href="#">
+          <i class="mdi mdi-cog"></i>
+          Ayarlar
+        </a>
+      </li>
+      <li class="nav-item mt-4">
+        <a class="nav-link" href="#">
+          <i class="mdi mdi-help-circle"></i>
+          Yardım ve Destek
+        </a>
+      </li>
+    </ul>
+    
+    <div class="mt-auto pt-3">
+      <div class="d-flex align-items-center">
+        <div class="me-2">
+          <div style="width: 40px; height: 40px; background-color: #e9ecef; border-radius: 50%;" class="d-flex align-items-center justify-content-center">
+            <i class="mdi mdi-account" style="font-size: 1.5rem;"></i>
+          </div>
+        </div>
+        <div>
+          <div class="fw-bold">Edanur Köroğlu</div>
+          <small class="text-white-50">Yazılım Mühendisliği</small>
+        </div>
+      </div>
+    </div>
+  </div>
+  
+  <div class="main-content">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+      <h1 class="fw-bold">Biomechanical Analysis</h1>
+      <div>
+        <span class="badge bg-light text-dark me-2"><i class="mdi mdi-clock-outline me-1"></i> Last updated: <span id="lastUpdated">Just now</span></span>
+        <button class="btn btn-sm btn-outline-primary"><i class="mdi mdi-refresh me-1"></i> Refresh</button>
+      </div>
+    </div>
+    
+    <div class="row">
+      <div class="col-lg-8">
+
+        <!-- Camera Capture Controls -->
+        <div class="card mb-4">
+          <div class="card-header">
+            <h5>Camera Capture</h5>
+          </div>
+          <div class="card-body">
+            <div class="mb-3">
+              <button id="startCameraBtn" class="btn btn-success me-2">Start Camera</button>
+              <button id="captureVideoBtn" class="btn btn-primary me-2" disabled>Capture Video</button>
+              <button id="stopCameraBtn" class="btn btn-danger" disabled>Stop Camera</button>
+            </div>
+            <div>
+              <label for="captureDuration" class="form-label">Capture Duration (seconds):</label>
+              <input type="number" id="captureDuration" class="form-control" value="5" min="1" max="60" />
+            </div>
+            <div class="mt-3">
+              <video id="cameraPreview" autoplay muted playsinline style="width: 100%; max-height: 300px; background: #000;"></video>
+              <div id="cameraStatus" class="mt-2"></div>
+              <div id="uploadStatus" class="mt-2"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header d-flex justify-content-between align-items-center">
+            <span><i class="mdi mdi-upload me-2"></i> Upload Video for Analysis</span>
+            <span class="badge badge-accent text-white"><i class="mdi mdi-information-outline me-1"></i> MP4, MOV, AVI supported</span>
+          </div>
+          <div class="card-body">
+            <form id="uploadForm" enctype="multipart/form-data">
+              <div class="upload-area" id="uploadArea">
+                <input type="file" name="file" id="videoFile" accept="video/*" class="d-none" required>
+                <i class="mdi mdi-cloud-upload" style="font-size: 3rem; color: var(--primary);"></i>
+                <h4 class="mt-3">Drag & Drop Video File</h4>
+                <p class="text-muted">or click to browse files</p>
+                <button type="button" class="btn btn-primary px-4" id="browseBtn">Browse Files</button>
+              </div>
+              <div class="d-flex justify-content-end mt-3">
+                <button type="submit" class="btn btn-primary px-4">
+                  <i class="mdi mdi-play-circle-outline me-1"></i> Videoyu İşle
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+        
+        
+        <div class="result-section" id="resultSection" style="display: none;">
+          <div class="card">
+            <div class="card-header">
+              <span><i class="mdi mdi-chart-bell-curve me-2"></i>  Eklem Açısı Analizi</span>
+            </div>
+            <div class="card-body">
+              <div class="filter-controls">
+                <div class="row g-3">
+                  <div class="col-md-4">
+                    <label for="personSelect" class="form-label">Kişi</label>
+                    <select class="form-select" id="personSelect">
+                      <option value="0">Kişi 1</option>
+                    </select>
+                  </div>
+                  <div class="col-md-4">
+                    <label for="jointSelect" class="form-label">Eklem</label>
+                    <select class="form-select" id="jointSelect">
+                      <option value="right_elbow">Sağ Dirsek</option>
+                      <option value="left_elbow">Sol Dirsek</option>
+                      <option value="right_knee">Sağ Diz</option>
+                      <option value="left_knee">Sol Diz</option>
+                      <option value="right_shoulder">Sağ Omuz</option>
+                      <option value="left_shoulder">Sol Omuz</option>
+                      <option value="right_hip">Sağ Kalça</option>
+                      <option value="left_hip">Sol Kalça</option>
+                    </select>
+                  </div>
+                  <div class="col-md-4">
+                    <label for="filterSelect" class="form-label">Filtre</label>
+                    <select class="form-select" id="filterSelect">
+                      <option value="none">No Filter</option>
+                      <option value="moving_average">Hareketli Ortalamalar</option>
+                      <option value="gaussian">Gauss</option>
+                    </select>
+                  </div>
+                </div>
+                
+                <div class="row g-3 mt-2" id="filterParams" style="display: none;">
+                  <div class="col-md-6">
+                    <label for="windowSizeInput" class="form-label">Pencere Boyutu</label>
+                    <input type="number" class="form-control" id="windowSizeInput" value="5" min="3" step="2">
+                  </div>
+                  <div class="col-md-6">
+                    <label for="sigmaInput" class="form-label">Sigma Değeri</label>
+                    <input type="number" class="form-control" id="sigmaInput" value="1" min="0.1" step="0.1">
+                  </div>
+                </div>
+                
+                <div class="row g-3 mt-2">
+                  <div class="col-md-6">
+                    <label for="prominenceInput" class="form-label">Tepe Algılama Hassasiyeti</label>
+                    <input type="range" class="form-range" id="prominenceInput" min="0.1" max="1" step="0.1" value="0.5">
+                    <div class="d-flex justify-content-between">
+                      <small>Düşük</small>
+                      <small>Orta</small>
+                      <small>Yüksek</small>
+                    </div>
+                  </div>
+                  <div class="col-md-6 d-flex align-items-end">
+                    <button id="analyzeBtn" class="btn btn-primary w-100">
+                      <i class="mdi mdi-chart-bar me-1"></i> Hareketi Analiz Et
+                    </button>
+                  </div>
+                </div>
+              </div>
+              
+              <div class="chart-container">
+                <canvas id="angleChart"></canvas>
+              </div>
+              
+              <div class="alert alert-light border mt-3">
+                <div class="d-flex justify-content-between align-items-center">
+                  <div>
+                    <h5 class="mb-1"><i class="mdi mdi-chart-areaspline me-2"></i> Analiz Özeti</h5>
+                    <p class="mb-0 text-muted">Seçilen ortak hareketten temel metrikler</p>
+                  </div>
+                  <div>
+                    <span class="result-badge"><i class="mdi mdi-chart-line me-1"></i> <span id="peakCount">0</span> Tespit Edilen Zirveler</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      <div class="col-lg-4">
+        <div class="card">
+          <div class="card-header">
+            <span><i class="mdi mdi-information-outline me-2"></i> Analysis Results</span>
+          </div>
+          <div class="card-body" id="resultsCardBody" style="display: none;">
+            <div class="file-preview mb-3">
+              <video id="videoPreview" controls class="d-none"></video>
+              <div id="videoPlaceholder" class="bg-light d-flex align-items-center justify-content-center" style="height: 200px;">
+                <i class="mdi mdi-video" style="font-size: 3rem; color: #adb5bd;"></i>
+              </div>
+            </div>
+            
+            <div class="mb-4">
+              <h5 class="mb-3">Download Files</h5>
+              <div class="d-flex gap-2">
+                <a href="#" id="videoLink" class="download-btn">
+                  <i class="mdi mdi-download"></i> Processed Video
+                </a>
+                <a href="#" id="csvLink" class="download-btn">
+                  <i class="mdi mdi-download"></i> Data CSV
+                </a>
+              </div>
+            </div>
+
+            <div class="mb-4">
+              <h5 class="mb-3">Analysis Plot</h5>
+              <img id="analysisPlotImage" src="" alt="Analysis Plot" style="width: 100%; max-height: 300px; object-fit: contain; border: 1px solid #ced4da; border-radius: 5px;">
+            </div>
+            
+            <div>
+              <h5 class="mb-3">Joint Statistics</h5>
+              <div class="table-responsive">
+                <table class="table table-sm">
+                  <thead>
+                    <tr>
+                      <th>Joint</th>
+                      <th>Min</th>
+                      <th>Max</th>
+                      <th>Avg</th>
+                    </tr>
+                  </thead>
+                  <tbody id="statsTableBody">
+                    <!-- Filled by JavaScript -->
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+          <div class="card-body" id="emptyResultsCardBody">
+            <div class="text-center py-4">
+              <i class="mdi mdi-chart-line" style="font-size: 3rem; color: #adb5bd;"></i>
+              <h5 class="mt-3">No Analysis Yet</h5>
+              <p class="text-muted">Upload and process a video to see detailed biomechanical analysis results.</p>
+            </div>
+          </div>
+        </div>
+        
+        <div class="card mt-4">
+          <div class="card-header">
+            <span><i class="mdi mdi-speedometer me-2"></i> Quick Metrics</span>
+          </div>
+          <div class="card-body">
+            <div class="row g-3">
+              <div class="col-6">
+                <div class="stat-card">
+                  <div class="value" id="romValue">-</div>
+                  <div class="label">Range of Motion</div>
+                </div>
+              </div>
+              <div class="col-6">
+                <div class="stat-card">
+                  <div class="value" id="velocityValue">-</div>
+                  <div class="label">Avg Velocity</div>
+                </div>
+              </div>
+              <div class="col-6">
+                <div class="stat-card">
+                  <div class="value" id="smoothnessValue">-</div>
+                  <div class="label">Smoothness</div>
+                </div>
+              </div>
+              <div class="col-6">
+                <div class="stat-card">
+                  <div class="value" id="peakCountValue">-</div>
+                  <div class="label">Peak Count</div>
+                </div>
+                <div id="successRateContainer" style="margin-top: 10px; font-size: 18px; font-weight: bold; color: #007bff;">
+  Başarı Oranı: <span id="successRateValue">-</span>%
+</div>
+
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // DOM Elements
+    const form = document.getElementById('uploadForm');
+    const uploadArea = document.getElementById('uploadArea');
+    const browseBtn = document.getElementById('browseBtn');
+    const videoFileInput = document.getElementById('videoFile');
+    const resultSection = document.getElementById('resultSection');
+    const resultsCardBody = document.getElementById('resultsCardBody');
+    const emptyResultsCardBody = document.getElementById('emptyResultsCardBody');
+    const videoLink = document.getElementById('videoLink');
+    const csvLink = document.getElementById('csvLink');
+    const statsTableBody = document.getElementById('statsTableBody');
+    const analyzeBtn = document.getElementById('analyzeBtn');
+    const filterSelect = document.getElementById('filterSelect');
+    const filterParams = document.getElementById('filterParams');
+    const peakCount = document.getElementById('peakCount');
+    const videoPreview = document.getElementById('videoPreview');
+    const videoPlaceholder = document.getElementById('videoPlaceholder');
+    const romValue = document.getElementById('romValue');
+    const velocityValue = document.getElementById('velocityValue');
+    const smoothnessValue = document.getElementById('smoothnessValue');
+    const peakCountValue = document.getElementById('peakCountValue');
+    const spinnerContainer = document.getElementById('spinnerContainer');
+    
+    // Chart and data variables
+    let angleChart = null;
+    let currentCsvFile = '';
+    let jointStats = {};
+    let processedVideoUrl = '';
+
+    // Camera variables
+    let cameraStream = null;
+    let mediaRecorder = null;
+    let recordedChunks = [];
+    const cameraPreview = document.getElementById('cameraPreview');
+    const startCameraBtn = document.getElementById('startCameraBtn');
+    const captureVideoBtn = document.getElementById('captureVideoBtn');
+    const stopCameraBtn = document.getElementById('stopCameraBtn');
+    const cameraStatus = document.getElementById('cameraStatus');
+
+    startCameraBtn.addEventListener('click', startCamera);
+    captureVideoBtn.addEventListener('click', startRecording);
+    stopCameraBtn.addEventListener('click', stopRecording);
+    
+    async function checkCamera() {
+        try {
+            const response = await fetch('/start_camera');
+            const data = await response.json();
+            return data.status === 'success';
+        } catch (error) {
+            console.error('Error checking camera:', error);
+            return false;
+        }
+    }
+    
+    async function startCamera() {
+        try {
+            if (!await checkCamera()) {
+                cameraStatus.textContent = "Camera not available";
+                return;
+            }
+            
+            cameraStream = await navigator.mediaDevices.getUserMedia({ 
+                video: true, 
+                audio: true 
+            });
+            cameraPreview.srcObject = cameraStream;
+            
+            startCameraBtn.disabled = true;
+            captureVideoBtn.disabled = false;
+            stopCameraBtn.disabled = true;
+            cameraStatus.textContent = "Camera is on";
+        } catch (error) {
+            console.error('Error starting camera:', error);
+            cameraStatus.textContent = "Error accessing camera";
+        }
+    }
+    
+    function startRecording() {
+        if (!cameraStream) {
+            cameraStatus.textContent = "Camera is not started";
+            return;
+        }
+        recordedChunks = [];
+        mediaRecorder = new MediaRecorder(cameraStream, { mimeType: 'video/webm' });
+        mediaRecorder.ondataavailable = function(event) {
+            if (event.data.size > 0) {
+                recordedChunks.push(event.data);
+            }
+        };
+        mediaRecorder.onstop = function() {
+            const blob = new Blob(recordedChunks, { type: 'video/webm' });
+            uploadRecordedVideo(blob);
+        };
+        mediaRecorder.start();
+        cameraStatus.textContent = "Recording started";
+        captureVideoBtn.disabled = true;
+        stopCameraBtn.disabled = false;
+    }
+    
+    function stopRecording() {
+        if (mediaRecorder && mediaRecorder.state !== 'inactive') {
+            mediaRecorder.stop();
+            cameraStatus.textContent = "Recording stopped";
+        }
+        stopCameraBtn.disabled = true;
+        captureVideoBtn.disabled = false;
+        startCameraBtn.disabled = false;
+        stopCamera();
+    }
+    
+    function stopCamera() {
+        if (cameraStream) {
+            cameraStream.getTracks().forEach(track => track.stop());
+            cameraPreview.srcObject = null;
+            cameraStream = null;
+            cameraStatus.textContent = "Camera is off";
+        }
+    }
+    
+    async function uploadRecordedVideo(blob) {
+        const uploadStatus = document.getElementById('uploadStatus');
+        uploadStatus.textContent = "Uploading recorded video...";
+        try {
+            const formData = new FormData();
+            formData.append('file', blob, 'recorded_video.webm');
+            const response = await fetch('/upload', {
+                method: 'POST',
+                body: formData
+            });
+            const data = await response.json();
+            if (response.ok) {
+                uploadStatus.textContent = "Recorded video uploaded successfully";
+                document.getElementById("successRateValue").textContent = data.success_rate ? data.success_rate.toFixed(2) : "-";
+
+                showResults(data);
+            } else {
+                uploadStatus.textContent = data.error || "Upload failed";
+            }
+        } catch (error) {
+            console.error('Error uploading recorded video:', error);
+            uploadStatus.textContent = `Error: ${error.message}`;
+        }
+    }
+    
+    async function captureVideo() {
+        const duration = document.getElementById('captureDuration').value;
+        
+        try {
+            cameraStatus.textContent = "Capturing video...";
+            captureVideoBtn.disabled = true;
+            
+            const response = await fetch('/capture_video', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded',
+                },
+                body: `duration=${duration}`
+            });
+            
+            const data = await response.json();
+            if (data.status === 'success') {
+                cameraStatus.textContent = "Video captured successfully!";
+                // Automatically process the captured video
+                processCapturedVideo(data.filename);
+            } else {
+                cameraStatus.textContent = data.message || "Error capturing video";
+            }
+        } catch (error) {
+            console.error('Error capturing video:', error);
+            cameraStatus.textContent = "Error capturing video";
+        } finally {
+            captureVideoBtn.disabled = false;
+        }
+    }
+    
+    function processCapturedVideo(filename) {
+        // Simulate file upload process
+        const uploadStatus = document.getElementById('uploadStatus');
+        uploadStatus.textContent = `Processing captured video: ${filename}`;
+        
+        // Call your existing processing function
+        processVideoFile(filename, true);
+    }
+    
+    async function uploadVideo() {
+        const fileInput = document.getElementById('videoUpload');
+        if (fileInput.files.length === 0) {
+            document.getElementById('uploadStatus').textContent = "Please select a video file";
+            return;
+        }
+        
+        const file = fileInput.files[0];
+        processVideoFile(file, false);
+    }
+    
+    async function processVideoFile(fileOrName, isCaptured) {
+        const uploadStatus = document.getElementById('uploadStatus');
+        uploadStatus.textContent = isCaptured ? 
+            `Processing captured video...` : 
+            `Uploading ${fileOrName.name}...`;
+        
+        try {
+            let formData = new FormData();
+            if (!isCaptured) {
+                formData.append('file', fileOrName);
+            } else {
+                
+                const response = await fetch('/upload', {
+                    method: 'POST',
+                    body: JSON.stringify({filename: fileOrName}),
+                    headers: {
+                        'Content-Type': 'application/json'
+                    }
+                });
+                const data = await response.json();
+                showResults(data);
+                return;
+            }
+            
+            const response = await fetch('/upload', {
+                method: 'POST',
+                body: formData
+            });
+            
+            const data = await response.json();
+            showResults(data);
+        } catch (error) {
+            console.error('Error:', error);
+            uploadStatus.textContent = `Error: ${error.message}`;
+        }
+    }
+    
+    browseBtn.addEventListener('click', () => videoFileInput.click());
+    uploadArea.addEventListener('click', () => videoFileInput.click());
+    
+    uploadArea.addEventListener('dragover', (e) => {
+      e.preventDefault();
+      uploadArea.style.borderColor = 'var(--primary)';
+      uploadArea.style.backgroundColor = 'rgba(67, 97, 238, 0.1)';
+    });
+    
+    uploadArea.addEventListener('dragleave', () => {
+      uploadArea.style.borderColor = '#dee2e6';
+      uploadArea.style.backgroundColor = 'rgba(67, 97, 238, 0.05)';
+    });
+    
+    uploadArea.addEventListener('drop', (e) => {
+      e.preventDefault();
+      uploadArea.style.borderColor = '#dee2e6';
+      uploadArea.style.backgroundColor = 'rgba(67, 97, 238, 0.05)';
+      
+      if (e.dataTransfer.files.length) {
+        videoFileInput.files = e.dataTransfer.files;
+        updateFilePreview();
+      }
+    });
+    
+    videoFileInput.addEventListener('change', updateFilePreview);
+    
+    filterSelect.addEventListener('change', function() {
+      filterParams.style.display = this.value === 'none' ? 'none' : 'block';
+    });
+
+    async function processCapturedVideo(filename) {
+      const uploadStatus = document.getElementById('uploadStatus');
+      uploadStatus.textContent = `Processing captured video: ${filename}`;
+
+      try {
+        const videoResponse = await fetch(`/uploads/${filename}`);
+        if (!videoResponse.ok) {
+          throw new Error('Failed to fetch captured video file');
+        }
+        const videoBlob = await videoResponse.blob();
+
+        const formData = new FormData();
+        formData.append('file', new File([videoBlob], filename, { type: 'video/mp4' }));
+
+        const response = await fetch('/upload', {
+          method: 'POST',
+          body: formData,
+        });
+
+        const data = await response.json();
+        if (response.ok) {
+          showResults(data);
+          updateLastUpdated();
+        } else {
+          showAlert(data.error || 'Processing failed', 'danger');
+        }
+      } catch (error) {
+        showAlert('Error processing captured video: ' + error.message, 'danger');
+      }
+    }
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      
+      if (!videoFileInput.files.length) {
+        showAlert('Please select a video file first.', 'warning');
+        return;
+      }
+      
+      const formData = new FormData();
+      formData.append('file', videoFileInput.files[0]);
+      
+      try {
+        showLoading(true);
+        const response = await fetch('/upload', {
+          method: 'POST',
+          body: formData
+        });
+
+        const data = await response.json();
+        
+        if (response.ok) {
+          showResults(data);
+          updateLastUpdated();
+        } else {
+          throw new Error(data.error || 'Video processing failed');
+        }
+      } catch (error) {
+        showAlert('Error processing video: ' + error.message, 'danger');
+      } finally {
+        showLoading(false);
+      }
+    });
+
+    analyzeBtn.addEventListener('click', async () => {
+      if (!currentCsvFile) {
+        showAlert('Please process a video first.', 'warning');
+        return;
+      }
+
+      const personId = document.getElementById('personSelect').value;
+      const jointName = document.getElementById('jointSelect').value;
+      const filterType = document.getElementById('filterSelect').value;
+      const prominence = parseFloat(document.getElementById('prominenceInput').value);
+      
+      let filterParams = {};
+      if (filterType === 'moving_average') {
+        const windowSize = parseInt(document.getElementById('windowSizeInput').value);
+        filterParams.window_size = windowSize % 2 === 0 ? windowSize + 1 : windowSize; // Ensure odd window size
+      } else if (filterType === 'gaussian') {
+        filterParams.sigma = parseFloat(document.getElementById('sigmaInput').value);
+      }
+
+      try {
+        showLoading(true);
+        const response = await fetch('/analyze', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({
+            csv_file: currentCsvFile,
+            person_id: personId,
+            joint_name: jointName,
+            filter_type: filterType,
+            prominence: prominence,
+            ...filterParams
+          })
+        });
+
+        const data = await response.json();
+        
+        if (response.ok) {
+          updateChart(data);
+          updateMetrics(data.metrics);
+          // Update analysis plot image
+          const analysisPlotImage = document.getElementById('analysisPlotImage');
+          if (data.analysis_plot) {
+            analysisPlotImage.src = `/analysis_results/${data.analysis_plot}?t=${new Date().getTime()}`;
+            analysisPlotImage.style.display = 'block';
+          } else {
+            analysisPlotImage.style.display = 'none';
+          }
+          updateSuccessRateAfterAnalysis(data);
+        } else {
+          throw new Error(data.error || 'Analysis failed');
+        }
+      } catch (error) {
+        showAlert('Error during analysis: ' + error.message, 'danger');
+      } finally {
+        showLoading(false);
+      }
+    });
+
+    function updateFilePreview() {
+      if (videoFileInput.files.length) {
+        const file = videoFileInput.files[0];
+        const fileUrl = URL.createObjectURL(file);
+        
+        videoPreview.src = fileUrl;
+        videoPreview.classList.remove('d-none');
+        videoPlaceholder.classList.add('d-none');
+        
+        uploadArea.innerHTML = `
+          <i class="mdi mdi-check-circle" style="font-size: 3rem; color: var(--success);"></i>
+          <h4 class="mt-3">${file.name}</h4>
+          <p class="text-muted">${(file.size / (1024 * 1024)).toFixed(2)} MB</p>
+        `;
+      }
+    }
+    
+    function showResults(data) {
+      resultSection.style.display = 'block';
+      resultsCardBody.style.display = 'block';
+      emptyResultsCardBody.style.display = 'none';
+
+      processedVideoUrl = `/outputs/${data.processed_video}`;
+      videoLink.href = processedVideoUrl;
+      csvLink.href = `/outputs/${data.csv_file}`;
+
+      currentCsvFile = data.csv_file;
+      jointStats = data.joint_stats || {};
+
+      videoPreview.src = processedVideoUrl;
+      videoPreview.classList.remove('d-none');
+      videoPlaceholder.classList.add('d-none');
+
+      updatePersonSelect();
+
+      updateStatsTable();
+
+      const sr = data.success_rate;
+      document.getElementById("successRateValue").textContent = (sr === null || sr === undefined) ? "-" : sr.toFixed(2);
+    }
+    
+    function updatePersonSelect() {
+      const personSelect = document.getElementById('personSelect');
+      personSelect.innerHTML = '';
+      
+      const personIds = new Set();
+      for (const key in jointStats) {
+        const match = key.match(/person_(\d+)_/);
+        if (match) {
+          personIds.add(match[1]);
+        }
+      }
+      
+      // Add options for each person (default to 0 if no stats)
+      if (personIds.size === 0) {
+        personIds.add('0');
+      }
+      
+      // Add options for each person
+      personIds.forEach(id => {
+        const option = document.createElement('option');
+        option.value = id;
+        option.textContent = `Person ${parseInt(id) + 1}`;
+        personSelect.appendChild(option);
+      });
+    }
+    
+    function updateStatsTable() {
+      statsTableBody.innerHTML = '';
+      
+      const jointGroups = {};
+      for (const [key, stats] of Object.entries(jointStats)) {
+        const jointMatch = key.match(/person_\d+_(.+)/);
+        if (jointMatch) {
+          const jointName = jointMatch[1].replace(/_/g, ' ');
+          jointGroups[jointName] = stats;
+        }
+      }
+      
+      for (const [joint, stats] of Object.entries(jointGroups)) {
+        const row = document.createElement('tr');
+        row.innerHTML = `
+          <td>${joint}</td>
+          <td>${stats.min.toFixed(1)}°</td>
+          <td>${stats.max.toFixed(1)}°</td>
+          <td>${stats.mean.toFixed(1)}°</td>
+        `;
+        statsTableBody.appendChild(row);
+      }
+    }
+    
+    function updateMetrics(metrics) {
+      if (!metrics) return;
+      
+      romValue.textContent = `${metrics.range_of_motion}°`;
+      velocityValue.textContent = `${metrics.average_velocity}°/s`;
+      smoothnessValue.textContent = metrics.smoothness;
+      peakCountValue.textContent = metrics.peak_count;
+      peakCount.textContent = metrics.peak_count;
+    }
+    
+    function updateChart(data) {
+      const ctx = document.getElementById('angleChart').getContext('2d');
+      
+      if (angleChart) {
+        angleChart.destroy();
+      }
+      
+      angleChart = new Chart(ctx, {
+        type: 'line',
+        data: {
+          labels: data.timestamps,
+          datasets: [
+            {
+              label: 'Ham Açılar',
+              data: data.raw_angles,
+              borderColor: 'rgba(134, 142, 150, 0.5)',
+              backgroundColor: 'rgba(134, 142, 150, 0.1)',
+              borderWidth: 1,
+              pointRadius: 0,
+              tension: 0.1
+            },
+            {
+              label: 'Filtrelenmiş Açılar',
+              data: data.filtered_angles,
+              borderColor: 'rgba(67, 97, 238, 1)',
+              backgroundColor: 'rgba(67, 97, 238, 0.1)',
+              borderWidth: 2,
+              pointRadius: 0,
+              tension: 0.1
+            },
+            {
+              label: 'Zirveler',
+              data: data.peaks.map(i => {
+                return {
+                  x: data.timestamps[i],
+                  y: data.filtered_angles[i]
+                };
+              }),
+              backgroundColor: 'rgba(247, 37, 133, 1)',
+              borderColor: 'rgba(247, 37, 133, 1)',
+              pointRadius: 5,
+              pointHoverRadius: 7,
+              showLine: false
+            },
+            {
+              label: 'Çukurlar',
+              data: data.valleys.map(i => {
+                return {
+                  x: data.timestamps[i],
+                  y: data.filtered_angles[i]
+                };
+              }),
+              backgroundColor: 'rgba(76, 201, 240, 1)',
+              borderColor: 'rgba(76, 201, 240, 1)',
+              pointRadius: 5,
+              pointHoverRadius: 7,
+              showLine: false
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          scales: {
+            x: {
+              title: {
+                display: true,
+                text: 'Zaman (saniye)',
+                color: '#6c757d'
+              },
+              grid: {
+                color: 'rgba(0,0,0,0.05)'
+              }
+            },
+            y: {
+              title: {
+                display: true,
+                text: 'Açı (derece)',
+                color: '#6c757d'
+              },
+              grid: {
+                color: 'rgba(0,0,0,0.05)'
+              }
+            }
+          },
+          plugins: {
+            tooltip: {
+              mode: 'index',
+              intersect: false,
+              backgroundColor: 'rgba(0,0,0,0.8)'
+            },
+            legend: {
+              position: 'top',
+              labels: {
+                usePointStyle: true,
+                padding: 20
+              }
+            }
+          }
+        }
+      });
+
+      // Update metrics from the analysis data
+      if (data.metrics) {
+        updateMetrics(data.metrics);
+      }
+    }
+    
+    function showAlert(message, type) {
+      const alert = document.createElement('div');
+      alert.className = `alert alert-${type} alert-dismissible fade show`;
+      alert.role = 'alert';
+      alert.innerHTML = `
+        ${message}
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+      `;
+      
+      const container = document.querySelector('.main-content');
+      container.prepend(alert);
+      
+      setTimeout(() => {
+        alert.classList.remove('show');
+        setTimeout(() => alert.remove(), 150);
+      }, 5000);
+    }
+    
+    function showLoading(show) {
+      if (show) {
+        spinnerContainer.style.display = 'flex';
+        analyzeBtn.disabled = true;
+        analyzeBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-1" role="status" aria-hidden="true"></span> Analyzing...';
+      } else {
+        spinnerContainer.style.display = 'none';
+        analyzeBtn.disabled = false;
+        analyzeBtn.innerHTML = '<i class="mdi mdi-chart-bar me-1"></i> Hareketi Analiz Et';
+      }
+    }
+    
+    function updateLastUpdated() {
+      const now = new Date();
+      document.getElementById('lastUpdated').textContent = now.toLocaleTimeString();
+    }
+    
+    updateLastUpdated();
+    function showResults(data) {
+      console.log("Processed video URL:", `/outputs/${data.processed_video}`);
+      console.log("CSV file URL:", `/outputs/${data.csv_file}`);
+
+      resultSection.style.display = 'block';
+      resultsCardBody.style.display = 'block';
+      emptyResultsCardBody.style.display = 'none';
+      
+      processedVideoUrl = `/outputs/${data.processed_video}`;
+      videoLink.href = processedVideoUrl;
+      csvLink.href = `/outputs/${data.csv_file}`;
+      
+      currentCsvFile = data.csv_file;
+      jointStats = data.joint_stats;
+      
+      videoPreview.src = processedVideoUrl;
+      videoPreview.classList.remove('d-none');
+      videoPlaceholder.classList.add('d-none');
+      
+      updatePersonSelect();
+      
+      updateStatsTable();
+      
+      updateQuickMetrics();
+    }
+
+    async function fetchProcessedOutputs() {
+      try {
+        const response = await fetch('/list_processed_outputs');
+        if (!response.ok) throw new Error('Failed to fetch processed outputs');
+        const data = await response.json();
+        if (data.status === 'success') {
+          const outputsListContainer = document.getElementById('outputsListContainer');
+          outputsListContainer.innerHTML = '';
+
+          // Create a scrollable div container with fixed height for better UX
+          const container = document.createElement('div');
+          container.style.width = '100%';
+          container.style.maxHeight = '250px';
+          container.style.overflowY = 'auto';
+          container.style.padding = '10px';
+          container.style.border = '1px solid #ced4da';
+          container.style.borderRadius = '5px';
+          container.style.backgroundColor = '#f8f9fa';
+
+          // Helper function to create download link elements
+          function createDownloadLink(href, text) {
+            const link = document.createElement('a');
+            link.href = href;
+            link.textContent = text;
+            link.target = '_blank';
+            link.className = 'download-btn d-block mb-2';
+            link.setAttribute('download', '');
+            return link;
+          }
+
+          // Sort files descending by filename (assuming timestamp in filename)
+          function sortDescending(arr) {
+            return arr.slice().sort((a, b) => b.localeCompare(a));
+          }
+
+          if (data.videos.length > 0) {
+            const videoHeader = document.createElement('h6');
+            videoHeader.textContent = 'Videos';
+            videoHeader.style.fontWeight = 'bold';
+            videoHeader.style.marginTop = '0';
+            container.appendChild(videoHeader);
+
+            const sortedVideos = sortDescending(data.videos);
+            sortedVideos.forEach(video => {
+              const videoUrl = `/outputs/${video}`;
+              const link = createDownloadLink(videoUrl, video);
+              container.appendChild(link);
+            });
+          }
+
+          if (data.csvs.length > 0) {
+            const csvHeader = document.createElement('h6');
+            csvHeader.textContent = 'CSV Files';
+            csvHeader.style.fontWeight = 'bold';
+            csvHeader.style.marginTop = '10px';
+            container.appendChild(csvHeader);
+
+            const sortedCsvs = sortDescending(data.csvs);
+            sortedCsvs.forEach(csv => {
+              const csvUrl = `/outputs/${csv}`;
+              const link = createDownloadLink(csvUrl, csv);
+              container.appendChild(link);
+            });
+          }
+
+          outputsListContainer.appendChild(container);
+        } else {
+          console.error('Error fetching outputs:', data.error);
+        }
+      } catch (error) {
+        console.error('Error fetching outputs:', error);
+      }
+    }
+
+    window.addEventListener('load', fetchProcessedOutputs);
+
+    // Function to update success rate after analysis
+    function updateSuccessRateAfterAnalysis(data) {
+      const successRateValue = document.getElementById("successRateValue");
+      if (data.success_rate !== null && data.success_rate !== undefined) {
+        successRateValue.textContent = data.success_rate.toFixed(2);
+      } else {
+        successRateValue.textContent = "-";
+      }
+    }
+  </script>
+
+  <style>
+    /* Add styles for the processed videos list */
+    #videoListContainer a {
+      color: var(--primary);
+      text-decoration: none;
+    }
+    #videoListContainer a:hover {
+      text-decoration: underline;
+    }
+  </style>
+</body>
+</html>
