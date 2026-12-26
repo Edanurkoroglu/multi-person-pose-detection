@@ -31,7 +31,7 @@ from datetime import datetime
 
 @app.route('/')
 def index():
-    return render_template('index-revize.html')
+    return render_template('index.html')
 
 @app.route('/start_camera', methods=['GET'])
 def start_camera():
@@ -433,7 +433,7 @@ def process_video(video_path):
             
             joint_stats = {
                 column: {
-                    'max': float(df[column].max()),""
+                    'max': float(df[column].max()),
                     'min': float(df[column].min()),
                     'mean': round(float(df[column].mean()), 2),
                     'change_count': int((df[column].diff().abs() > angle_change_threshold).sum())

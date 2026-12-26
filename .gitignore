@@ -1,0 +1,23 @@
+# Python / Virtualenv
+__pycache__/
+*.py[cod]
+venv/
+.venv/
+myenv/
+env/
+
+# Model weights & generated media
+*.pt
+uploads/
+outputs/
+analysis_results/
+backend/uploads/
+backend/outputs/
+backend/analysis_results/
+
+# IDE / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+.env
